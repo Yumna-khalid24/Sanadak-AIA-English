@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sanadak · Executive Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --teal:#0E4A45; --teal-700:#0B3A36; --teal-soft:#E8F0EE;
+    --gold:#B68A3E; --gold-soft:#F4ECDD;
+    --ink:#16201E; --muted:#5E6F6A; --line:#E4E8E6; --panel:#F7F8F7; --white:#FFFFFF;
+    --good:#2E8B6B; --warn:#C2A14D; --bad:#C2453F;
+    --shadow:0 1px 2px rgba(16,40,36,.04),0 18px 44px -26px rgba(14,74,69,.25);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Inter",system-ui,sans-serif;color:var(--ink);
+    background:#EEF1F0;background-image:radial-gradient(130% 130% at 50% -10%,#F6F8F7,#E9EDEC 60%,#E2E7E5);
+    -webkit-font-smoothing:antialiased;padding:32px 20px 80px;
+  }
+  .wrap{max-width:1280px;margin:0 auto}
+
+  /* ---------- masthead ---------- */
+  .mast{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;gap:16px;flex-wrap:wrap}
+  .logo{height:42px;width:auto;display:block}
+  .brand-fallback{display:none;align-items:center;gap:12px}
+  .brand-fallback .mark{width:34px;height:34px;border-radius:9px;background:var(--teal);position:relative}
+  .brand-fallback .mark::after{content:"";position:absolute;right:7px;bottom:7px;width:10px;height:10px;border-radius:50%;background:var(--gold)}
+  .brand-fallback .nm{font-family:"Plus Jakarta Sans";font-weight:800;font-size:21px;color:var(--teal)}
+  .brand-fallback .nm span{color:var(--gold)}
+  .titlewrap{border-left:1px solid var(--line);padding-left:16px;margin-left:2px}
+  .titlewrap .t{font-family:"Plus Jakarta Sans";font-weight:800;font-size:15px;color:var(--teal-700);letter-spacing:-.01em}
+  .titlewrap .s{font-size:11px;color:var(--muted);margin-top:1px}
+  .head-left{display:flex;align-items:center;gap:16px}
+  .asof{text-align:right;font-size:11px;color:var(--muted);line-height:1.7}
+  .asof b{color:var(--teal);font-weight:700}
+  .live{display:inline-flex;align-items:center;gap:6px}
+  .live .dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px rgba(46,139,107,.18)}
+
+  /* ---------- sector toggle ---------- */
+  .toggle-bar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:26px;flex-wrap:wrap}
+  .seg{display:inline-flex;background:var(--white);border:1px solid var(--line);border-radius:13px;padding:5px;gap:4px;box-shadow:var(--shadow)}
+  .seg button{border:none;background:transparent;cursor:pointer;font-family:"Plus Jakarta Sans";font-weight:700;font-size:13.5px;color:var(--muted);padding:11px 22px;border-radius:9px;transition:.18s;display:flex;align-items:center;gap:9px}
+  .seg button .cnt{font-size:11px;font-weight:700;background:var(--panel);color:var(--muted);border-radius:20px;padding:2px 9px;transition:.18s}
+  .seg button.on{background:var(--teal);color:#fff}
+  .seg button.on .cnt{background:rgba(255,255,255,.16);color:#EAF2F0}
+  .seg button:not(.on):hover{color:var(--teal)}
+  .ctx{font-size:12.5px;color:var(--muted)}
+  .ctx b{color:var(--teal-700);font-weight:700}
+
+  /* ---------- layout (main + collapsible chat) ---------- */
+  .layout{display:grid;grid-template-columns:1fr var(--chat,372px);gap:24px;align-items:start;transition:grid-template-columns .38s cubic-bezier(.4,0,.2,1)}
+  .layout.expanded{--chat:540px}
+  .layout.collapsed{--chat:56px}
+  .main{display:flex;flex-direction:column;gap:24px;min-width:0}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+  .sec-head{margin-bottom:16px}
+  .sec-head .eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .sec-head h2{font-family:"Plus Jakarta Sans";font-weight:800;font-size:15px;color:var(--teal-700);margin-top:3px}
+
+  /* KPI tiles */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px}
+  .tile .lab{font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700;min-height:24px}
+  .tile .v{font-family:"Plus Jakarta Sans";font-weight:800;font-size:23px;color:var(--teal);margin-top:6px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .tile .foot{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:11px}
+  .trend{font-weight:700;display:inline-flex;align-items:center;gap:3px}
+  .trend.up{color:var(--good)} .trend.down{color:var(--bad)} .trend.flat{color:var(--muted)}
+  .tile .tgt{color:var(--muted)}
+
+  /* ---------- 7-star BAND (column layout, in-flow) ---------- */
+  .star-band{background:linear-gradient(135deg,#12534D,#0B3A36);border-radius:16px;padding:20px 24px;color:#EAF2F0;box-shadow:var(--shadow)}
+  .sb-top{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .sb-top .eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .sb-top .cap{font-size:11.5px;color:#BFD6D1}
+  .sb-top .cap b{color:#fff;font-weight:700}
+  .sb-main{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+  .hero{display:flex;align-items:center;gap:13px;flex:none;padding-right:24px;border-right:1px solid #2C615B}
+  .hero .now{font-family:"Plus Jakarta Sans";font-weight:800;font-size:38px;color:#fff;line-height:.9;letter-spacing:-.02em}
+  .hero .now span{font-size:17px;color:var(--gold)}
+  .hero .stars{font-size:15px;letter-spacing:1.5px}
+  .hero .stars .f{color:var(--gold)} .hero .stars .e{color:#3A6B65}
+  .hero .tgt{font-size:10.5px;color:#BFD6D1;margin-top:4px}
+  .star-cols{display:grid;grid-template-columns:repeat(6,1fr);gap:16px 20px;flex:1;min-width:280px}
+  .scol .l{font-size:10px;color:#BFD6D1;line-height:1.3;min-height:26px}
+  .scol .v{font-family:"Plus Jakarta Sans";font-weight:800;font-size:18px;margin-top:5px;font-variant-numeric:tabular-nums}
+  .scol .v.good{color:#7FD3B5} .scol .v.warn{color:#E4C77E} .scol .v.bad{color:#E8A6A2}
+
+  /* institution ranking */
+  .lfi{display:flex;align-items:center;gap:13px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .lfi:last-child{border-bottom:none;padding-bottom:0}.lfi:first-child{padding-top:2px}
+  .rank{width:23px;height:23px;border-radius:7px;background:var(--teal-soft);color:var(--teal);font-weight:800;font-size:12px;display:grid;place-items:center;flex:none;font-family:"Plus Jakarta Sans"}
+  .lfi .who{flex:1;min-width:0}
+  .lfi .who .n{font-weight:600;font-size:13.5px;color:var(--ink)}
+  .lfi .who .s{font-size:11px;color:var(--muted);margin-top:1px}
+  .score{font-family:"Plus Jakarta Sans";font-weight:800;font-size:17px;color:var(--teal);font-variant-numeric:tabular-nums}
+  .pill{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+  .pill.good{background:rgba(46,139,107,.12);color:var(--good)}
+  .pill.warn{background:var(--gold-soft);color:var(--gold)}
+  .pill.bad{background:rgba(194,69,63,.10);color:var(--bad)}
+
+  /* at-risk */
+  .risk{display:flex;align-items:center;gap:13px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .risk:last-child{border-bottom:none;padding-bottom:0}.risk:first-child{padding-top:2px}
+  .risk .meter{width:46px;flex:none;text-align:center}
+  .risk .meter .pct{font-family:"Plus Jakarta Sans";font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+  .risk .meter .bar{height:4px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}
+  .risk .meter .bar i{display:block;height:100%;border-radius:3px}
+  .risk .info{flex:1;min-width:0}
+  .risk .info .c{font-weight:600;font-size:13px;color:var(--ink)}
+  .risk .info .m{font-size:11px;color:var(--muted);margin-top:2px}
+  .risk .due{font-size:11px;font-weight:700;color:var(--bad);white-space:nowrap}
+
+  /* ---------- CHAT PANEL (right, collapsible) ---------- */
+  .chat{position:sticky;top:24px;align-self:start;background:linear-gradient(180deg,#0E4A45,#0B3A36);border-radius:18px;color:#EAF2F0;box-shadow:0 24px 60px -28px rgba(14,74,69,.55);max-height:calc(100vh - 48px);display:flex;flex-direction:column;overflow:hidden}
+  .chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 20px 0}
+  .chat-head h2{color:#fff;font-family:"Plus Jakarta Sans";font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:9px}
+  .iconbtn{border:1px solid #2C615B;background:rgba(255,255,255,.06);color:#CFE0DC;width:30px;height:30px;border-radius:9px;cursor:pointer;display:grid;place-items:center;font-size:15px;transition:.15s;flex:none}
+  .iconbtn:hover{background:rgba(182,138,62,.2);border-color:var(--gold);color:#fff}
+  .chat-body{padding:0 20px 20px;overflow-y:auto;display:flex;flex-direction:column}
+  .chat .lead{color:#BFD6D1;font-size:12px;margin:8px 0 0;line-height:1.5}
+  .ask-row{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  .ask-row input{border:1px solid #2C615B;background:rgba(255,255,255,.06);color:#fff;border-radius:11px;padding:12px 14px;font-size:13.5px;font-family:inherit;outline:none;transition:.18s}
+  .ask-row input::placeholder{color:#8FB0AB}
+  .ask-row input:focus{border-color:var(--gold);background:rgba(255,255,255,.10)}
+  .ask-row button{border:none;background:var(--gold);color:#2A2008;font-weight:800;font-family:"Plus Jakarta Sans";border-radius:11px;padding:12px;font-size:14px;cursor:pointer;transition:.18s}
+  .ask-row button:hover{filter:brightness(1.06)}
+  .ask-row button:disabled{opacity:.55;cursor:default}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+  .chip{font-size:11px;color:#CFE0DC;background:rgba(255,255,255,.07);border:1px solid #2C615B;border-radius:20px;padding:6px 11px;cursor:pointer;transition:.15s}
+  .chip:hover{background:rgba(182,138,62,.18);border-color:var(--gold);color:#fff}
+  .answer{margin-top:16px;background:rgba(255,255,255,.05);border:1px solid #2C615B;border-radius:13px;overflow:hidden;display:none}
+  .answer.show{display:block;animation:rise .4s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .answer .ahead{padding:16px 16px 0}
+  .answer .q{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:#8FB0AB;font-weight:700}
+  .answer .headline{color:#fff;font-family:"Plus Jakarta Sans";font-weight:700;font-size:15px;margin-top:7px;line-height:1.45}
+  .metrics{display:flex;flex-wrap:wrap;gap:9px;padding:14px 16px 2px}
+  .metric{background:rgba(255,255,255,.06);border:1px solid #2C615B;border-radius:10px;padding:10px 13px;min-width:108px;flex:1}
+  .metric .mv{font-family:"Plus Jakarta Sans";font-weight:800;font-size:18px;color:var(--gold);font-variant-numeric:tabular-nums}
+  .metric .ml{font-size:10px;color:#BFD6D1;margin-top:3px}
+  .metric .mn{font-size:9.5px;color:#8FB0AB;margin-top:2px}
+  .blocks{padding:12px 16px 18px;display:grid;grid-template-columns:1fr;gap:18px}
+  .layout.expanded .blocks{grid-template-columns:1fr 1fr}
+  .blocks h4{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:9px}
+  .blocks ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .blocks li{font-size:12px;line-height:1.5;color:#E4EEEC;padding-left:15px;position:relative}
+  .blocks li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:2px;background:var(--gold);transform:rotate(45deg)}
+  .loading{display:none;padding:16px;align-items:center;gap:11px;color:#BFD6D1;font-size:12.5px}
+  .loading.show{display:flex}
+  .spin{width:17px;height:17px;border:2px solid #2C615B;border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .err{color:#F3C9C6;font-size:12px;padding:14px 16px;line-height:1.5}
+
+  /* collapsed rail */
+  .rail{display:none;flex-direction:column;align-items:center;gap:16px;padding:18px 0;cursor:pointer;height:100%}
+  .rail .badge{width:34px;height:34px;border-radius:10px;background:var(--gold);color:#2A2008;display:grid;place-items:center;font-size:16px;font-weight:800;flex:none}
+  .rail .vtext{writing-mode:vertical-rl;transform:rotate(180deg);font-family:"Plus Jakarta Sans";font-weight:800;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#CFE0DC}
+  .layout.collapsed .chat-head,.layout.collapsed .chat-body{display:none}
+  .layout.collapsed .rail{display:flex}
+
+  .foot-note{margin-top:26px;text-align:center;font-size:11px;color:var(--muted)}
+
+  @media (max-width:980px){
+    .layout{grid-template-columns:1fr!important}
+    .chat{position:static;max-height:none}
+    .layout.collapsed .chat-head,.layout.collapsed .chat-body{display:block}
+    .layout.collapsed .rail{display:none}
+    .star-cols{grid-template-columns:repeat(3,1fr)}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .collapse-only{display:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- masthead with ORIGINAL Sanadak logo -->
+  <div class="mast">
+    <div class="head-left">
+      <img class="logo" src="https://sanadak.gov.ae/media/hjrlins3/logo-main.svg" alt="Sanadak"
+           onerror="this.style.display='none';document.getElementById('logoFallback').style.display='flex';" />
+      <div class="brand-fallback" id="logoFallback"><div class="mark"></div><div class="nm">sanad<span>ak</span></div></div>
+      <div class="titlewrap">
+        <div class="t">Executive Command Center</div>
+        <div class="s">Consumer complaint management · oversight</div>
+      </div>
+    </div>
+    <div class="asof">
+      <div class="live"><span class="dot"></span> Live · Dynamics 365 CMS</div>
+      <div>As of <b id="asof">—</b></div>
+    </div>
+  </div>
+
+  <!-- sector toggle -->
+  <div class="toggle-bar">
+    <div class="seg" id="seg">
+      <button data-k="lfi" class="on">Financial Institutions <span class="cnt">178</span></button>
+      <button data-k="insurance">Insurance Companies <span class="cnt">58</span></button>
+    </div>
+    <div class="ctx" id="ctx"></div>
+  </div>
+
+  <!-- layout: main (left) + chat (right) -->
+  <div class="layout" id="layout">
+    <div class="main">
+
+      <!-- 1. regulatory KPIs -->
+      <div class="card">
+        <div class="sec-head">
+          <div class="eyebrow">Regulatory performance · rolling 30 days</div>
+          <h2 id="kpiTitle">KPIs</h2>
+        </div>
+        <div class="kpis" id="kpis"></div>
+      </div>
+
+      <!-- 2. 7-star Global Star Rating band (column layout) -->
+      <div class="star-band">
+        <div class="sb-top">
+          <span class="eyebrow">UAE 7-Star Initiative · Global Star Rating</span>
+          <span class="cap">Sanadak service excellence · Emirates Government Service Excellence Programme</span>
+        </div>
+        <div class="sb-main">
+          <div class="hero">
+            <div class="now" id="starNow">5<span>★</span></div>
+            <div>
+              <div class="stars" id="starGlyphs"></div>
+              <div class="tgt">Target <b style="color:#fff">7★ Global Star</b></div>
+            </div>
+          </div>
+          <div class="star-cols" id="skpis"></div>
+        </div>
+      </div>
+
+      <!-- 3. ranking -->
+      <div class="card">
+        <div class="sec-head"><div class="eyebrow">Composite health score</div><h2 id="instTitle">Ranking &amp; trend</h2></div>
+        <div id="insts"></div>
+      </div>
+
+      <!-- 4. at-risk -->
+      <div class="card">
+        <div class="sec-head"><div class="eyebrow">Predictive forecast</div><h2 id="riskTitle">Cases at risk of SLA breach</h2></div>
+        <div id="risks"></div>
+      </div>
+    </div>
+
+    <!-- CHAT PANEL -->
+    <aside class="chat" id="chat">
+      <!-- collapsed rail -->
+      <div class="rail" id="rail" title="Open assistant">
+        <div class="badge">◆</div>
+        <div class="vtext">Ask the Command Center</div>
+        <div class="iconbtn">‹</div>
+      </div>
+      <!-- expanded chat -->
+      <div class="chat-head">
+        <h2>◆ Ask the Command Center</h2>
+        <button class="iconbtn" id="collapseBtn" title="Dock to the right">›</button>
+      </div>
+      <div class="chat-body" id="chatBody">
+        <div class="lead" id="askLead">Ask in plain language. Answers are grounded in the live figures and the 7-star metrics.</div>
+        <div class="ask-row">
+          <input id="q" placeholder="Ask about performance, risk or the 7-star rating…" />
+          <button id="go">Brief me</button>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="loading" id="loading"><span class="spin"></span> Compiling your briefing…</div>
+        <div class="answer" id="answer"></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="foot-note">Illustrative live snapshot for demonstration. Connect to the Dynamics 365 CMS and Global Star Rating feeds to stream production values.</div>
+</div>
+
+<script>
+/* ---------------- data ---------------- */
+const SECTORS={
+  lfi:{label:"Financial Institutions",entity:"Licensed Financial Institutions (LFIs)",count:178,portal:"Central Bank CRM",
+    kpis:[
+      {lab:"Within-TAT",v:"87.2%",trend:+2.4,dir:"up",tgt:"Target 90%"},
+      {lab:"Avg turnaround",v:"10.8 d",trend:-0.9,dir:"up",tgt:"SLA 14 d"},
+      {lab:"First-contact res.",v:"65%",trend:+3.1,dir:"up",tgt:"Target 70%"},
+      {lab:"Rulebook breaches",v:"12",trend:-4,dir:"up",tgt:"241 active"}
+    ],
+    inst:[
+      {n:"Emirates NBD",s:"FCR 73% · TAT 8.9d · breach 1.2%",score:89,band:"good",trend:"▲ improving"},
+      {n:"First Abu Dhabi Bank",s:"FCR 70% · TAT 9.6d · breach 1.8%",score:84,band:"good",trend:"▲ improving"},
+      {n:"Abu Dhabi Commercial Bank",s:"FCR 64% · TAT 11.2d · breach 2.9%",score:75,band:"warn",trend:"– stable"},
+      {n:"Mashreq Bank",s:"FCR 58% · TAT 12.8d · breach 4.1%",score:67,band:"warn",trend:"▼ slipping"},
+      {n:"Dubai Islamic Bank",s:"FCR 52% · TAT 14.9d · breach 6.7%",score:57,band:"bad",trend:"▼ deteriorating"}
+    ],
+    risk:[
+      {c:"CMP-31204 · Credit card",m:"Mashreq · investigation",pct:90,due:"breaches in 16h"},
+      {c:"CMP-31188 · Personal loan",m:"Dubai Islamic · awaiting disposition",pct:83,due:"breaches in 1d"},
+      {c:"CMP-31239 · Account fraud",m:"Dubai Islamic · supervisor review",pct:76,due:"breaches in 2d"},
+      {c:"CMP-31251 · Mortgage",m:"ADCB · manager approval",pct:60,due:"breaches in 2d"},
+      {c:"CMP-31226 · Salary deduction",m:"FAB · investigation",pct:53,due:"breaches in 3d"}
+    ]},
+  insurance:{label:"Insurance Companies",entity:"Insurance & Takaful providers",count:58,portal:"Sanadak Smart Services",
+    kpis:[
+      {lab:"Within-TAT",v:"83.6%",trend:+1.5,dir:"up",tgt:"Target 90%"},
+      {lab:"Avg turnaround",v:"12.4 d",trend:-0.5,dir:"up",tgt:"SLA 14 d"},
+      {lab:"First-contact res.",v:"59%",trend:+2.2,dir:"up",tgt:"Target 70%"},
+      {lab:"Rulebook breaches",v:"21",trend:-3,dir:"up",tgt:"101 active"}
+    ],
+    inst:[
+      {n:"Orient Insurance",s:"FCR 68% · TAT 10.4d · breach 2.0%",score:83,band:"good",trend:"▲ improving"},
+      {n:"Sukoon Insurance",s:"FCR 62% · TAT 11.9d · breach 3.3%",score:74,band:"warn",trend:"– stable"},
+      {n:"ADNIC",s:"FCR 60% · TAT 12.6d · breach 3.8%",score:71,band:"warn",trend:"– stable"},
+      {n:"Daman Health Insurance",s:"FCR 55% · TAT 13.8d · breach 5.1%",score:63,band:"warn",trend:"▼ slipping"},
+      {n:"Watania Takaful",s:"FCR 47% · TAT 16.2d · breach 7.9%",score:52,band:"bad",trend:"▼ deteriorating"}
+    ],
+    risk:[
+      {c:"CMP-20418 · Motor",m:"Watania · investigation",pct:92,due:"breaches in 14h"},
+      {c:"CMP-20377 · Health",m:"Daman · awaiting disposition",pct:85,due:"breaches in 1d"},
+      {c:"CMP-20392 · Life",m:"Watania · supervisor review",pct:79,due:"breaches in 2d"},
+      {c:"CMP-20431 · Travel",m:"Sukoon · manager approval",pct:64,due:"breaches in 2d"},
+      {c:"CMP-20404 · Property",m:"Orient · investigation",pct:55,due:"breaches in 3d"}
+    ]}
+};
+const STAR={current:5,target:7,kpis:[
+  {lab:"Customer Happiness (Happiness Meter)",v:"93%",band:"good"},
+  {lab:"Mystery Shopper score",v:"88%",band:"good"},
+  {lab:"Post-resolution CSAT",v:"90%",band:"good"},
+  {lab:"Omnichannel coverage",v:"4 / 4",band:"good"},
+  {lab:"Digital self-service adoption",v:"74%",band:"warn"},
+  {lab:"Service availability",v:"99.8%",band:"good"}
+]};
+let active="lfi";
+
+/* ---------------- helpers ---------------- */
+const arrow=d=>d==="up"?"▲":d==="down"?"▼":"▬";
+const riskColor=p=>p>=80?"var(--bad)":p>=60?"var(--warn)":"var(--good)";
+function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+document.getElementById("asof").textContent=new Date().toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+
+/* ---------------- 7-star (constant) ---------------- */
+(function renderStar(){
+  document.getElementById("starNow").innerHTML=STAR.current+'<span>★</span>';
+  let g="";for(let i=1;i<=STAR.target;i++)g+=`<span class="${i<=STAR.current?'f':'e'}">★</span>`;
+  document.getElementById("starGlyphs").innerHTML=g;
+  document.getElementById("skpis").innerHTML=STAR.kpis.map(k=>`<div class="scol"><div class="l">${k.lab}</div><div class="v ${k.band}">${k.v}</div></div>`).join("");
+})();
+
+/* ---------------- sector render ---------------- */
+function renderSector(){
+  const d=SECTORS[active];
+  document.getElementById("ctx").innerHTML=`Showing <b>${d.count} ${d.entity}</b> · portal: ${d.portal}`;
+  document.getElementById("kpiTitle").textContent=`${d.label} — regulatory KPIs`;
+  document.getElementById("instTitle").textContent=`${d.label} ranking & trend`;
+  document.getElementById("riskTitle").textContent=`${d.label} — cases at risk of SLA breach`;
+  document.getElementById("askLead").innerHTML=`Viewing <b style="color:#EAD9B0">${d.label}</b>. Answers are grounded in the live figures and the 7-star metrics.`;
+  document.getElementById("kpis").innerHTML=d.kpis.map(k=>{const t=(k.trend>0?"+":"")+k.trend;return `<div class="tile"><div class="lab">${k.lab}</div><div class="v">${k.v}</div><div class="foot"><span class="trend ${k.dir}">${arrow(k.dir)} ${t}</span><span class="tgt">${k.tgt}</span></div></div>`;}).join("");
+  document.getElementById("insts").innerHTML=d.inst.map((l,i)=>`<div class="lfi"><div class="rank">${i+1}</div><div class="who"><div class="n">${l.n}</div><div class="s">${l.s}</div></div><div class="score">${l.score}</div><div class="pill ${l.band}">${l.trend}</div></div>`).join("");
+  document.getElementById("risks").innerHTML=d.risk.map(r=>`<div class="risk"><div class="meter"><div class="pct" style="color:${riskColor(r.pct)}">${r.pct}%</div><div class="bar"><i style="width:${r.pct}%;background:${riskColor(r.pct)}"></i></div></div><div class="info"><div class="c">${r.c}</div><div class="m">${r.m}</div></div><div class="due">${r.due}</div></div>`).join("");
+}
+document.getElementById("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;active=b.dataset.k;document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on",x===b));renderSector();ansEl.className="answer";});
+
+/* ---------------- chat panel state ---------------- */
+const layout=document.getElementById("layout");
+let hasAnswer=false;
+function setState(s){layout.classList.remove("expanded","collapsed");if(s==="expanded")layout.classList.add("expanded");if(s==="collapsed")layout.classList.add("collapsed");}
+document.getElementById("collapseBtn").addEventListener("click",()=>setState("collapsed"));   // dock to right
+document.getElementById("rail").addEventListener("click",()=>setState(hasAnswer?"expanded":"open")); // reopen
+
+/* ---------------- example chips ---------------- */
+const EXAMPLES=["Which providers are deteriorating?","What's at risk this week?","How are we tracking toward 7-star?","Where to focus to hit 90% TAT?"];
+document.getElementById("chips").innerHTML=EXAMPLES.map(e=>`<span class="chip">${e}</span>`).join("");
+document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{document.getElementById("q").value=c.textContent;ask();}));
+
+/* ---------------- ask (AI, grounded) ---------------- */
+const qEl=document.getElementById("q"),goEl=document.getElementById("go"),loadEl=document.getElementById("loading"),ansEl=document.getElementById("answer");
+qEl.addEventListener("keydown",e=>{if(e.key==="Enter")ask();});
+goEl.addEventListener("click",ask);
+
+async function ask(){
+  const q=qEl.value.trim();if(!q)return;
+  const d=SECTORS[active];
+  goEl.disabled=true;ansEl.className="answer";loadEl.className="loading show";
+  const prompt=`You are the Sanadak Executive Command Center — a regulatory operations briefing agent for the CEO.
+The executive is viewing the ${d.label} sector (${d.count} ${d.entity}).
+Use ONLY the live data below. Ground every claim in these specific numbers; never invent figures.
+
+SECTOR DATA (JSON):
+${JSON.stringify({sector:d.label,kpis:d.kpis,ranking:d.inst,atRisk:d.risk})}
+
+UAE 7-STAR GLOBAL STAR RATING (Sanadak service excellence):
+${JSON.stringify({current:STAR.current+" of 7 stars",target:"7-star Global Star",metrics:STAR.kpis})}
+
+EXECUTIVE QUESTION: ${q}
+
+Respond with a concise, decision-ready briefing. Output ONLY valid JSON (no markdown, no backticks) in exactly this shape:
+{"headline":"one-sentence direct answer","metrics":[{"value":"e.g. 52","label":"short label","note":"optional"}],"insights":["2-4 findings, each citing a specific number"],"actions":["2-3 specific recommended actions"]}`;
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:prompt}]})});
+    const data=await res.json();
+    const text=(data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n");
+    let brief;try{brief=JSON.parse(text.replace(/```json|```/g,"").trim());}catch{brief=null;}
+    loadEl.className="loading";
+    if(brief){renderBriefing(q,brief);hasAnswer=true;setState("expanded");}  // answer returns → expand left/right
+    else{ansEl.innerHTML=`<div class="err">${esc(text||"No response. Please try again.")}</div>`;ansEl.className="answer show";}
+  }catch(err){loadEl.className="loading";ansEl.innerHTML=`<div class="err">Couldn't reach the briefing service: ${esc(err.message)}</div>`;ansEl.className="answer show";}
+  finally{goEl.disabled=false;}
+}
+function renderBriefing(q,b){
+  const metrics=(b.metrics||[]).map(m=>`<div class="metric"><div class="mv">${esc(m.value)}</div><div class="ml">${esc(m.label||"")}</div>${m.note?`<div class="mn">${esc(m.note)}</div>`:""}</div>`).join("");
+  const insights=(b.insights||[]).map(i=>`<li>${esc(i)}</li>`).join("");
+  const actions=(b.actions||[]).map(a=>`<li>${esc(a)}</li>`).join("");
+  ansEl.innerHTML=`<div class="ahead"><div class="q">${esc(SECTORS[active].label)} · "${esc(q)}"</div><div class="headline">${esc(b.headline||"")}</div></div>${metrics?`<div class="metrics">${metrics}</div>`:""}<div class="blocks">${insights?`<div><h4>Key findings</h4><ul>${insights}</ul></div>`:""}${actions?`<div><h4>Recommended actions</h4><ul>${actions}</ul></div>`:""}</div>`;
+  ansEl.className="answer show";
+}
+window.renderBriefing=renderBriefing;
+
+/* ---------------- init ---------------- */
+renderSector();
+</script>
+</body>
+</html>
